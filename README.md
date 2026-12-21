@@ -34,6 +34,20 @@ The application is a polished, professional, and responsive web tool designed to
 
 ---
 
+## 🏗️ Architecture & Data Flow
+
+```mermaid
+flowchart TD
+    User["User (Desktop / Mobile Browser)"] --> UI["index.html + style.css"]
+    UI --> Controller["script.js (IIFE Controller)"]
+    Controller --> Validate["Form Validator\n(description, amount > 0, category, date)"]
+    Controller --> Calc["Summary & Analytics\n(Total, Monthly Ratio, Top-5 Categories)"]
+    Controller --> Filter["Search, Type, Category & Sort Pipeline"]
+    Controller <--> Storage[("Browser localStorage\n'expenseTrackerTransactions'")]
+```
+
+---
+
 ## 📂 Project Structure
 
 ```
@@ -93,6 +107,38 @@ The following scenarios were verified:
 8. Monthly summary calculations based on selected month
 9. Clean empty state display when no transactions are present
 10. Mobile responsiveness and accessibility checks
+
+---
+
+## 🔒 Security Analysis
+
+- **Client-Only Architecture:** No backend, external APIs, secrets, or credentials exist. All data stays locally in the browser's `localStorage`.
+- **XSS Hygiene:** `renderTransactions()` escapes descriptions and categories via `escapeHtml()`. However, `renderCategorySummary()` inserts `${cat}` via `insertAdjacentHTML` without escaping, and `showToast()` uses `innerHTML` (currently only given static strings). Using `escapeHtml()` or `textContent` across both helpers is recommended if arbitrary data is ever imported.
+- **No Cloud Sync / Auth:** Browser `localStorage` is unencrypted and accessible to anyone using the same browser profile.
+
+---
+
+## 📈 Feasibility & Scalability
+
+- **Feasibility:** Complete and ready to use offline directly via `index.html` or any static host (GitHub Pages, Netlify, Vercel).
+- **Scalability:** Static hosting scales to unlimited users. Browser `localStorage` typically caps around ~5 MB per origin, which handles thousands of personal records; multi-device sync or large multi-year exports would require a backend API and database.
+
+---
+
+## 🔮 Future Scope
+
+- CSV/JSON export and import for backups and spreadsheet reporting.
+- Use `escapeHtml()` / `textContent` consistently in `renderCategorySummary()` and `showToast()`.
+- Monthly budget targets with threshold warnings.
+- Interactive chart visualization (e.g., Chart.js / Canvas) and dark mode toggle.
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository and create a branch (`git checkout -b feature/your-feature`).
+2. Test adding, editing, deleting, filtering, monthly breakdown, demo data load, and persistence across reloads.
+3. Open a pull request describing your changes.
 
 ---
 
